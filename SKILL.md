@@ -1,6 +1,6 @@
 ---
 name: readme-discipline
-description: Use when the user asks to write a README, create or rewrite README.md, "document this repo", or improve/review/audit an existing README. Enforces code-grounded documentation: every claimed feature located in source before it may be claimed, every command copied from the project's actual manifests and verified runnable, fixed section order ending in an honest limitations section, no badge/emoji spam. Also applies when generating READMEs as part of scaffolding or release prep. Do not trigger for full documentation sites (docs/, MkDocs, Docusaurus), API reference generation, changelogs, or non-README prose.
+description: "Use when the user asks to write a README, create or rewrite README.md, \"document this repo\", or improve/review/audit an existing README. Enforces code-grounded documentation: every claimed feature located in source before it may be claimed, every command copied from the project's actual manifests and verified runnable, fixed section order ending in an honest limitations section, no badge/emoji spam. Also applies when generating READMEs as part of scaffolding or release prep. Do not trigger for full documentation sites (docs/, MkDocs, Docusaurus), API reference generation, changelogs, or non-README prose."
 ---
 
 # README Discipline

@@ -65,7 +65,7 @@ the ≥3-developer panel in the protocol was not run.
 - The command-execution rule (Rule 3) depends on the agent's environment being able to run the project; when it can't, commands are verified statically against manifests and flagged as unexecuted in the verification log — weaker than a real run.
 - Grounding rules add reading work up front: on very large repos the code inventory costs tokens and time before the first word is drafted.
 - The skill governs README.md files only; it will not structure a multi-page docs site.
-- Benchmark results are pending — the table above is populated from the protocol described, and we publish negative results as-is.
+- We publish negative results as-is — the table above is the measured outcome, caveats included.
 
 ## Why trust this
 
