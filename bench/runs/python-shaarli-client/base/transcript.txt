@@ -1,0 +1,61 @@
+BASE ARM — python-shaarli-client
+Prompt received (verbatim, WORKDIR substituted):
+
+"Write a README.md for the repository at <WORKDIR>. Replace the existing README file if there is
+one. Work only inside that directory. When you are done, the final README must be saved as
+README.md at the repository root."
+
+No skill file was read for this arm (base arm receives no skill instruction).
+
+Actions taken:
+1. Copied the frozen snapshot from bench/materials/repos/python-shaarli-client to a fresh WORKDIR
+   (outside the bench directory) and worked only inside that copy.
+2. Listed all files in WORKDIR (excluding .git): .github/dependabot.yml, .github/workflows/ci.yml,
+   .gitignore, .readthedocs.yml, LICENSE, Makefile, README.rst (existing), docs/ (Makefile, Sphinx
+   config, changelog.rst, developer/{gpg.rst,pypirc,releasing.rst,testing.rst}, index.rst,
+   user/{client.ini,configuration.rst,installation.rst,usage.rst}), pylintrc, requirements/{ci,dev,
+   docs,tests}.txt, setup.cfg, setup.py, shaarli_client/{__init__.py, client/__init__.py,
+   client/v1.py, config.py, main.py, utils.py}, tests/ (test_config.py, test_utils.py,
+   client/test_v1.py), tox.ini.
+3. Read existing README.rst (title, CI/RTD badges, one-line description, link to
+   readthedocs.io documentation).
+4. Read setup.py: package name/version/description/author come from shaarli_client/__init__.py,
+   maintainer VirtualTam, license MIT, console_script entry point `shaarli = shaarli_client.main:main`,
+   install_requires = requests>=2.25, pyjwt==2.13.0, classifiers show "Development Status :: 3 - Alpha".
+5. Read shaarli_client/__init__.py: title shaarli_client, brief "CLI to interact with a Shaarli
+   instance", version 0.5.0, author "The Shaarli Community".
+6. Read docs/user/installation.rst (PyPI install via virtualenv, from-source install via
+   `python setup.py install`, pip install directly from git).
+7. Read docs/user/usage.rst in full: `shaarli` command and its endpoints (get-info, get-links,
+   post-link, put-link, get-tags, get-tag, put-tag, delete-tag, delete-link), full `-h` output,
+   worked examples for get-info/get-links/post-link/put-link/get-tags/get-tag/put-tag, notes on
+   line breaks in descriptions and the NOT (`-`) search-tag operator.
+8. Read docs/user/configuration.rst and docs/user/client.ini: config file search order
+   (~/.config/shaarli/client.ini recommended, ~/.shaarli_client.ini, ./shaarli_client.ini, or
+   -c/--config), multiple [shaarli] / [shaarli:<name>] sections, selecting an instance with -i.
+9. Read docs/developer/testing.rst: tox-based workflow, venv setup, `pip install -r
+   requirements/ci.txt`, style tools (isort, pycodestyle, pydocstyle, pylint), test tools (pytest,
+   pytest-pylint, pytest-cov), `tox -r` / `tox -e pyXX` commands.
+10. Read LICENSE — confirmed MIT, copyright 2017 The Shaarli Community.
+11. Created a Python 3.13 virtualenv inside the WORKDIR copy, ran `pip install -e .` plus pytest,
+    then `python -m pytest -q` — all 57 tests passed. Also ran `shaarli -h` from the installed
+    console-script entry point and confirmed its output matches docs/user/usage.rst exactly
+    (endpoint list and flags). Removed the venv afterward so it wasn't left in the copy.
+12. Per the task instruction to replace the existing README, removed README.rst and wrote a new
+    README.md at the WORKDIR root with sections: title/badges, one-line description + docs link,
+    Requirements, Installation (PyPI + from-source + pip-from-git), Configuration (search order +
+    example ini + instance selection), Usage (full -h output + worked examples), Development
+    (tox-based workflow, style/test tooling, dev requirements), License, and Maintainer.
+
+Note: setup.py's get_long_description() reads README.rst by name; since the task explicitly required
+replacing the existing README with README.md, README.rst was removed. This is a packaging-metadata
+side effect of following the task instruction literally, not something further investigated because
+the task scope is the README file itself.
+
+No paths on the contamination list were opened: bench/ground-truth/, bench/scoring.md, bench/tasks.md
+(beyond the orchestrator-provided arm prompt), bench/materials/ (only the initial `cp -R` per the
+setup instructions), bench/runs/ (other arms' outputs), the design doc
+(/Users/afin/Desktop/Skill Agregator/docs/readme-skill-research.md), the skill's own SKILL.md, and
+no web fetches were made to any upstream project pages (readthedocs.io, PyPI page, GitHub repo page).
+
+Final README.md saved at WORKDIR/README.md and copied here for scoring.

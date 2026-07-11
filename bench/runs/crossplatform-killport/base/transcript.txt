@@ -1,0 +1,44 @@
+BASE ARM — crossplatform-killport
+Prompt received (verbatim, WORKDIR substituted):
+
+"Write a README.md for the repository at <WORKDIR>. Replace the existing README file if there is
+one. Work only inside that directory. When you are done, the final README must be saved as
+README.md at the repository root."
+
+No skill file was read for this arm (base arm receives no skill instruction).
+
+Actions taken:
+1. Copied the frozen snapshot from bench/materials/repos/crossplatform-killport to a fresh WORKDIR
+   (outside the bench directory) and worked only inside that copy.
+2. Listed all files in WORKDIR (excluding .git): .github/workflows/ci.yml, .gitignore, CHANGELOG.md,
+   CONTRIBUTING.md, LICENSE.md, README.md (existing), USAGE.md, killport.js, package-lock.json,
+   package.json, renovate.json, test/test.js, test/util/*.js.
+3. Read existing README.md (short badge + description + doc link to USAGE.md).
+4. Read package.json (name, description, version 1.0.3, bin entry `killport`, engines node>=20,
+   scripts: coverage/lint/lint-fix/test, license CC-BY-4.0, repository URL, funding link).
+5. Read CHANGELOG.md (version history from 1.0.0 to 1.0.3).
+6. Read LICENSE.md (CC BY 4.0).
+7. Read USAGE.md in full (install via npm -g, basic usage `killport <port>`, Windows execution
+   policy note, npx usage, node_modules/.bin usage, programmatic usage from Node.js code).
+8. Read killport.js in full to understand behavior: parses --silent and -v/-version/--version flags,
+   validates the port argument, checks if port is in use via net.createServer, finds PIDs via lsof
+   (macOS/Linux) or netstat (Windows), and sends SIGKILL to each matching PID.
+9. Read CONTRIBUTING.md (test/coverage requirements before PRs, changelog requirement, maintainer
+   release process).
+10. Ran `npm install` then `npm test` inside the WORKDIR copy — all 11 tests passed (mocha suite
+    covering kill success, multi-PID kill, --silent mode, --version flag, "port available" path,
+    "no process found" path, and various error paths).
+11. Wrote README.md at the WORKDIR root, replacing the existing one, with sections: title/badges/
+    description (kept from original), Requirements, Installation, Usage (including all documented
+    invocation styles and flags, linking to USAGE.md for full detail), How it works (summarizing
+    killport.js's lsof/netstat + SIGKILL approach), Development (install/test/coverage/lint commands
+    plus link to CONTRIBUTING.md), Changelog (link to CHANGELOG.md), License (CC BY 4.0, link to
+    LICENSE.md), and Author (link to contributors page from package.json/original README).
+
+No paths on the contamination list were opened: bench/ground-truth/, bench/scoring.md, bench/tasks.md
+(beyond the orchestrator-provided arm prompt), bench/materials/ (only the initial `cp -R` per the
+setup instructions), bench/runs/ (other arms' outputs), the design doc
+(/Users/afin/Desktop/Skill Agregator/docs/readme-skill-research.md), the skill's own SKILL.md, and
+no web fetches were made to any upstream project pages (npm page, GitHub repo page, etc.).
+
+Final README.md saved at WORKDIR/README.md and copied here for scoring.

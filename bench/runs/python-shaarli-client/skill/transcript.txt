@@ -1,0 +1,112 @@
+SKILL ARM TRANSCRIPT — repo: python-shaarli-client
+WORKDIR: <scratchpad>/readme-bench-skill/python-shaarli-client (fresh copy of
+bench/materials/repos/python-shaarli-client)
+
+1. SKILL.md already read once at session start; rules applied per Rule 1-9 as below.
+
+2. Rule 1 inventory — listed all files (find, excluding .git): .github/dependabot.yml,
+   .github/workflows/ci.yml, .readthedocs.yml, LICENSE, Makefile, README.rst, docs/ (Makefile,
+   _static/.gitkeep, _templates/.gitkeep, changelog.rst, conf.py, developer/{gpg,pypirc,
+   releasing,testing}.rst, index.rst, user/{client.ini,configuration.rst,installation.rst,
+   usage.rst}), pylintrc, requirements/{ci,dev,docs,tests}.txt, setup.cfg, setup.py,
+   shaarli_client/{__init__.py,client/__init__.py,client/v1.py,config.py,main.py,utils.py},
+   tests/{__init__.py,client/__init__.py,client/test_v1.py,test_config.py,test_utils.py},
+   tox.ini.
+
+3. Read setup.py: entry_points console_scripts `shaarli = shaarli_client.main:main`,
+   install_requires `requests >= 2.25`, `pyjwt == 2.13.0`, license MIT, classifiers include
+   `Development Status :: 3 - Alpha`. Read shaarli_client/__init__.py: __version__ = '0.5.0'.
+
+4. Read shaarli_client/main.py in full: argparse setup for -c/-i/-u/-s/-f/-o/--insecure flags,
+   subparsers generated from ShaarliV1Client.endpoints, exception handling limited to
+   InvalidConfiguration, KeyError, TypeError, ValueError (requests network errors NOT caught —
+   noted as limitation, later confirmed live).
+
+5. Read shaarli_client/config.py in full: get_credentials() checks args.url+args.secret first
+   (with unsafe-usage warning), else reads config file in order: -c path, then
+   ~/.config/shaarli/client.ini, ~/.shaarli_client.ini, ./shaarli_client.ini; sections
+   `[shaarli]` / `[shaarli:<instance>]`; raises InvalidConfiguration if no file found or keys
+   missing.
+
+6. Read shaarli_client/client/v1.py in full: 9 endpoints (get-info, get-links, post-link,
+   put-link, get-tags, get-tag, put-tag, delete-tag, delete-link) each with REST
+   method+path+params; ShaarliV1Client.version hardcoded to 1; requests to
+   `<url>/api/v1/<path>`; JWT auth via pyjwt HS512, `timeout=30` hardcoded; `--insecure` maps to
+   `verify=False`.
+
+7. Read shaarli_client/utils.py: generate_endpoint_parser/generate_all_endpoints_parsers build
+   argparse subparsers from the endpoints dict; format_response supports json/pprint(default)/
+   text, raises ValueError otherwise; write_output writes to a file, wraps OSError.
+
+8. Read docs/user/{installation,configuration,usage}.rst and docs/user/client.ini (example
+   config with 3 sections). installation.rst claims "compatible with Python 3.4 and above...
+   tested on Linux" — flagged as needing cross-check against actual CI.
+
+9. Read README.rst (pre-rewrite, Rule 9 audit): 2 badges (CI status, RTD status), one-line
+   description, link to readthedocs. No fabricated claims present but essentially no usable
+   content (no install/quickstart/usage/config/limitations at all).
+
+10. Read Makefile, tox.ini, .github/workflows/ci.yml, requirements/{ci,tests}.txt:
+    - tox.ini envlist py3.10-3.14 + docs env; docs env runs
+      `rst2html.py --strict README.rst /dev/null` and `rst2html.py --strict docs/changelog.rst`.
+    - ci.yml matrix: python-version ['3.10','3.11','3.12','3.13','3.14'] on ubuntu-24.04 only —
+      confirms installation.rst's "3.4 and above... tested on Linux" claim is NOT what current
+      CI verifies; documented the discrepancy rather than repeating the stale claim.
+    - Makefile dist/sdist/bdist_wheel/release targets call `python setup.py sdist`/`bdist_wheel`.
+    - setup.py get_long_description() hardcodes open('README.rst', ...) — cross-checked against
+      the task instruction to replace the existing README file; flagged the packaging/docs-build
+      breakage this rewrite causes as a Limitations entry (Rule 6: sourced, specific finding),
+      since setup.py/tox.ini were not also updated (out of scope for a README-only task).
+    - docs/changelog.rst: confirms v0.5.0 matches __version__.
+    - LICENSE: MIT, copyright The Shaarli Community.
+
+11. Read tests/client/test_v1.py (partial, representative assertions) confirming constructor
+    validation (missing URI/secret raise TypeError), URI trailing-slash stripping, and endpoint
+    parameter validation (InvalidEndpointParameters).
+
+12. Ran commands for real, in WORKDIR:
+    $ python3 --version -> Python 3.13.1
+    $ python3 -m venv .venv-bench && source .venv-bench/bin/activate
+    $ pip install -e . -> succeeded; pip freeze shows PyJWT==2.13.0, requests==2.34.2,
+      shaarli_client==0.5.0 (editable) — confirms install_requires versions resolve cleanly.
+    $ pip install -r requirements/tests.txt -> succeeded
+    $ python -m pytest -> 57 passed, 11 warnings (InsecureKeyLengthWarning from short test
+      secrets, expected/benign) in tests/client/test_v1.py, tests/test_config.py,
+      tests/test_utils.py.
+    $ shaarli -h -> captured real usage/help text (options formatted per Python 3.13's argparse,
+      differs slightly from the wording baked into docs/user/usage.rst, which was written
+      against an older Python — used the live-captured text in the README instead of the docs'
+      stale copy, per Rule 3).
+    $ shaarli get-info (no config anywhere) -> "ERROR:root:Invalid configuration: No
+      configuration file found" + help text, exit 0 (argparse subparser prints help but process
+      does not raise a nonzero code path visibly here).
+    $ shaarli -u http://localhost:1/shaarli -s testsecret get-info -> confirmed the "Passing
+      credentials as arguments is unsafe..." warning, then an UNCAUGHT
+      requests.exceptions.ConnectionError traceback -> confirms the "network errors aren't
+      caught" limitation directly.
+    $ printf '[shaarli]\nurl = http://localhost:1/shaarli\nsecret = testsecret\n' >
+      shaarli_client.ini && shaarli get-info -> confirmed cwd config-file discovery works,
+      request path resolves to /api/v1/info, then same ConnectionError as above (removed the
+      temp ini file after).
+    $ shaarli get-links -h / shaarli post-link -h -> captured real per-endpoint help text used
+      in the README's Usage section.
+    Cleaned up: removed .venv-bench after verification (not part of the deliverable).
+
+13. Rule 9 audit outcome: prior README.rst had no fabricated claims but was nearly content-free
+    (one sentence + two badges + a link out to readthedocs, which the contamination rules bar
+    fetching). Everything in the new README.md was rebuilt from source/docs/live runs, not
+    carried over.
+
+14. Task instruction requires the final README to be README.md at the repo root, replacing the
+    existing README file. Removed README.rst and wrote README.md. Flagged in Limitations (and
+    here) that this breaks `setup.py`'s `get_long_description()` (hardcoded to open
+    'README.rst') and `tox.ini`'s `docs` env (`rst2html.py --strict README.rst`) — i.e.
+    `make dist`/`make docs`/`make release` will fail until those two files are also updated to
+    point at README.md. This does not affect the CI test job (ci.yml only runs `tox` env
+    matching the Python version, not the `docs` env).
+
+15. Wrote README.md (What+why -> Install -> Quickstart -> Usage -> Configuration -> Limitations
+    -> Contributing -> License) to WORKDIR/README.md.
+
+16. Verification log composed and delivered in the agent's reply (see
+    bench/runs/python-shaarli-client/skill/verification-log.md).

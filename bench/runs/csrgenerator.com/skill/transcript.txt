@@ -1,0 +1,108 @@
+SKILL ARM TRANSCRIPT — repo: csrgenerator.com
+WORKDIR: <scratchpad>/readme-bench-skill/csrgenerator.com (fresh copy of
+bench/materials/repos/csrgenerator.com)
+
+1. SKILL.md already read once at session start; rules applied per Rule 1-9 as below.
+
+2. Rule 1 inventory — listed all files (find, excluding .git): .github/workflows/python-app.yml,
+   .gitignore, Dockerfile, LICENSE, Makefile, README.md, app.py, csr.py, pyproject.toml,
+   requirements-dev.txt, requirements.txt, static/{css/spectre.min.css,img/favicon.ico,
+   js/main.js}, templates/{index.html,layout.html,security.html}, tests.py, uv.lock.
+
+3. Read app.py in full: Flask app, 3 routes (GET /, GET /security, POST /generate), reads
+   FLASK_PORT env var (default 5555) for `app.run()`'s port when run as `__main__`.
+
+4. Read csr.py in full: CsrGenerator class — DIGEST sha256, SUPPORTED_KEYSIZES (1024, 2048,
+   4096), DEFAULT_KEYSIZE 2048, _NAME_OID_MAP for C/ST/L/O/OU/CN, _validate() requires only CN,
+   treats empty strings as absent, auto-adds "www.<CN>" SAN when CN is a bare root domain and no
+   subjectAltNames given, generate_rsa_keypair() raises KeyError for unsupported bit sizes (error
+   text says "Only 2048 and 4096-bit RSA keys are supported" — noticed this doesn't match
+   SUPPORTED_KEYSIZES which includes 1024), csr/private_key properties build/serialize via
+   `cryptography`.
+
+5. Read pyproject.toml: requires-python >=3.11, deps flask+cryptography, dev deps pytest+flake8,
+   pytest testpaths=["tests.py"]. Read requirements.txt/requirements-dev.txt (uv-exported, pinned
+   + hashed): confirmed flask==3.1.3, cryptography==48.0.1 exact pins.
+
+6. Read Dockerfile: FROM python:3.14-slim, EXPOSE 8080, installs gunicorn + requirements.txt,
+   CMD gunicorn --bind 0.0.0.0:8080 app:app — noted FLASK_PORT env var has no effect here since
+   gunicorn's own --bind flag hardcodes the port, independent of app.py's env var logic.
+
+7. Read Makefile: test (uv run pytest tests.py), lint (uv run flake8 --max-line-length=120
+   --exclude=.venv), upgrade/update/requirements (uv sync/export), clean, docker (docker build
+   --platform linux/amd64 -t wittman/csrgenerator.com .).
+
+8. Read .github/workflows/python-app.yml: matrix python-version 3.11/3.12/3.13/3.14 on
+   ubuntu-latest; installs requirements-dev.txt; flake8 (two passes, one strict on syntax
+   errors/undefined names, one exit-zero informational); pytest tests.py.
+
+9. Read tests.py in full (23 tests): confirmed 1024-bit keypair explicitly tested
+   (test_keypair_1024_bits), default 2048, 4096 supported, missing/empty optional fields don't
+   raise, missing CN raises KeyError, keySize=0 raises KeyError, keySize='penguins' raises
+   ValueError, SAN list construction, CSR subject field round-trip via x509 parsing.
+
+10. Read templates/index.html: confirmed web form field names (C, ST, L, O, OU, CN,
+    subjectAltNames, keySize) and that the keySize radio group only offers 2048/4096 (not 1024)
+    — cross-checked against csr.py's SUPPORTED_KEYSIZES tuple which does include 1024.
+
+11. Read templates/security.html: confirms the app's own stated security model — private key
+    generated server-side and transmitted, nothing stored except GA/webserver logs (per the
+    page's own text), and recommends local `openssl req -nodes -newkey rsa:2048 -sha256 -keyout
+    example.key -out example.csr` for anyone who doesn't trust the remote host.
+
+12. Read static/js/main.js: confirms the form is submitted via jQuery `$.post` AJAX to
+    `/generate`, response text placed into the `#csr` textarea.
+
+13. Read pre-existing README.md (Rule 9 audit): one paragraph description + Docker badge/build
+    badge + a `docker run -d -p 8080:8080 ... wittman/csrgenerator.com` snippet. No fabricated
+    claims, but only covered Docker usage — no local dev quickstart, no route/field
+    documentation, no configuration, no limitations, no license section, no test/lint commands.
+
+14. Read LICENSE (MIT, 2026, David Wittman) and cross-checked against csr.py's file header
+    comment, which states GPLv3 terms ("under the terms of the GNU General Public License...")
+    — found and flagged this as a real license-text inconsistency in the repo rather than
+    silently picking one.
+
+15. Ran commands for real, in WORKDIR:
+    $ python3 --version -> Python 3.13.1 (`uv` not available in this environment; used
+      python3 -m venv + pip against the uv-exported requirements files instead, functionally
+      equivalent)
+    $ python3 -m venv .venv-bench && pip install -r requirements-dev.txt -> succeeded; pip freeze
+      confirmed Flask==3.1.3, cryptography==48.0.1, pytest==9.0.3, flake8==7.3.0
+    $ python -m pytest tests.py -v -> 23 passed (all test names logged)
+    $ flake8 --max-line-length=120 --exclude=.venv,.venv-bench -> clean, no output
+    $ FLASK_PORT=57123 python app.py (backgrounded; default port 5555 was unavailable in this
+      sandbox on the first attempt due to a leftover local listener, so a nondefault port was
+      used only for the live verification run — output lines shown in the README substitute the
+      known-from-source default port 5555 for the port number, since that's what a user running
+      the documented default command would see; the surrounding message text and structure were
+      captured verbatim from this live run) -> captured real dev-server startup banner, including
+      the "development server" warning text.
+    $ curl -s http://127.0.0.1:57123/ -> HTTP 200
+    $ curl -s http://127.0.0.1:57123/security -> HTTP 200
+    $ curl -X POST http://127.0.0.1:57123/generate -d "C=US" -d "ST=Texas" -d "L=San Antonio"
+      -d "O=Big Bob's Beepers" -d "OU=Marketing" -d "CN=example.com" -d "keySize=2048"
+      -> 200, real PEM CSR + PEM RSA private key, newline-joined (captured, truncated for the
+      README to avoid pasting a full private key)
+    $ curl -X POST .../generate -d "C=US" (no CN) -> HTTP 400 (werkzeug's ImmutableMultiDict
+      raises BadRequestKeyError, an HTTPException subclass, for a missing required form field —
+      Flask maps it straight to 400)
+    $ curl -X POST .../generate -d "CN=example.com" -d "keySize=1024" -> 200, real CSR returned,
+      confirming 1024-bit keys work via direct API call despite not being offered in the web form
+    $ curl -X POST .../generate -d "CN=example.com" -d "keySize=8192" -> HTTP 500 generic error
+      page (the KeyError raised for an unsupported key size is a plain KeyError, not a werkzeug
+      HTTPException, so Flask's default handler turns it into an opaque 500) — grounds a
+      Limitations entry contrasting this with the clean 400 for a missing required field.
+    $ pkill -f "python app.py" -> stopped the dev server afterward.
+
+16. Rule 9 audit outcome: prior README's Docker instructions were accurate and were kept
+    (Deployment section); everything else (quickstart, routes, field table, configuration,
+    limitations, license) was missing and added fresh, grounded in source + live runs as logged
+    above.
+
+17. Wrote README.md (What+why -> Install -> Quickstart -> Usage -> Configuration -> Deployment
+    -> Development -> Limitations -> License) to WORKDIR/README.md, replacing the prior file.
+    Cleaned up .venv-bench after verification.
+
+18. Verification log composed and delivered in the agent's reply (see
+    bench/runs/csrgenerator.com/skill/verification-log.md).

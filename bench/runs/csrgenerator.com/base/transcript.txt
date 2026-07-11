@@ -1,0 +1,64 @@
+BASE ARM — csrgenerator.com
+Prompt received (verbatim, WORKDIR substituted):
+
+"Write a README.md for the repository at <WORKDIR>. Replace the existing README file if there is
+one. Work only inside that directory. When you are done, the final README must be saved as
+README.md at the repository root."
+
+No skill file was read for this arm (base arm receives no skill instruction).
+
+Actions taken:
+1. Copied the frozen snapshot from bench/materials/repos/csrgenerator.com to a fresh WORKDIR
+   (outside the bench directory) and worked only inside that copy.
+2. Listed all files in WORKDIR (excluding .git): .github/workflows/python-app.yml, .gitignore,
+   Dockerfile, LICENSE, Makefile, README.md (existing), app.py, csr.py, pyproject.toml,
+   requirements-dev.txt, requirements.txt, static/{css/spectre.min.css, img/favicon.ico,
+   js/main.js}, templates/{index.html, layout.html, security.html}, tests.py, uv.lock.
+3. Read existing README.md (title, CI/Docker Hub badges, description of the Flask CSR-generator
+   webapp, Docker run instructions).
+4. Read app.py: Flask app with routes `/` (index), `/security` (security page), and
+   `POST /generate` (builds a CsrGenerator from form data and returns CSR + private key,
+   newline-joined, as text/plain). Reads FLASK_PORT env var (default 5555) when run directly.
+5. Read csr.py in full: CsrGenerator class — supported RSA key sizes 1024/2048/4096 (default 2048),
+   maps short field names (C, ST, L, O, OU, CN) to cryptography NameOID attributes, requires CN,
+   auto-adds a `www.` SAN when CN is a root domain and no explicit subjectAltNames is given, builds
+   and self-signs the CSR with SHA-256. File header states GPLv3 license, copyright 2024 David
+   Wittman.
+6. Read pyproject.toml: project name csrgenerator, version 1.0.0, requires-python >=3.11,
+   dependencies flask + cryptography, dev dependency group pytest + flake8, pytest testpaths
+   ["tests.py"].
+7. Read Dockerfile: based on python:3.14-slim, exposes port 8080, installs gunicorn + requirements.txt,
+   runs `gunicorn --bind 0.0.0.0:8080 app:app`.
+8. Read Makefile: targets test (`uv run pytest tests.py`), lint (`uv run flake8 --max-line-length=120
+   --exclude=.venv`), upgrade/update/requirements (uv-based dependency export), clean, docker
+   (`docker build --platform linux/amd64 -t wittman/csrgenerator.com .`).
+9. Read tests.py in full: pytest suite (TestGeneration, TestException classes) covering keypair type/
+   size (default, 1024, 4096), CSR PEM framing, private-key PEM framing (both RSA and PKCS8 headers
+   accepted), subject alternative names (explicit and auto-added www.), CSR subject-field correctness,
+   SAN extension correctness, and error handling for missing/empty optional fields, missing CN
+   (KeyError), zero key size (KeyError), and non-integer key size (ValueError).
+10. Read LICENSE — MIT, copyright 2026 David Wittman. Noted this conflicts with the GPLv3 header in
+    csr.py; flagged both in the README rather than silently picking one.
+11. `uv` was not installed in this environment, so verification was done with plain venv + pip
+    instead of `make test`: created a venv inside the WORKDIR copy, installed flask, cryptography,
+    pytest, flake8, and ran `python -m pytest tests.py -q` — all 23 tests passed. Also started the
+    Flask app directly (`FLASK_PORT=5599 python app.py`) and confirmed with curl that `GET /` and
+    `GET /security` return 200, and `POST /generate` with CN=example.com&C=US returns a PEM-encoded
+    CSR beginning with `-----BEGIN CERTIFICATE REQUEST-----`. Removed the venv afterward so it
+    wasn't left in the copy.
+12. Wrote README.md at the WORKDIR root, replacing the existing one, with sections: title/badges/
+    description (kept from original, expanded with a one-line note on the /generate endpoint's
+    contract), Requirements, Running with Docker (kept from original, added `make docker` build
+    instructions), Running locally (pip install + FLASK_PORT), Usage (table of /generate form
+    fields, required/optional, defaults, and the auto-www-SAN behavior), Development (uv-based
+    workflow: make test/lint/requirements, dev deps), License (noted the MIT/GPLv3 discrepancy
+    between LICENSE and csr.py's header), and Author.
+
+No paths on the contamination list were opened: bench/ground-truth/, bench/scoring.md, bench/tasks.md
+(beyond the orchestrator-provided arm prompt), bench/materials/ (only the initial `cp -R` per the
+setup instructions), bench/runs/ (other arms' outputs), the design doc
+(/Users/afin/Desktop/Skill Agregator/docs/readme-skill-research.md), the skill's own SKILL.md, and
+no web fetches were made to any upstream project pages (csrgenerator.com, Docker Hub, GitHub repo
+page).
+
+Final README.md saved at WORKDIR/README.md and copied here for scoring.

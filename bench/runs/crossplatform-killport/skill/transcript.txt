@@ -1,0 +1,63 @@
+SKILL ARM TRANSCRIPT — repo: crossplatform-killport
+WORKDIR: <scratchpad>/readme-bench-skill/crossplatform-killport (fresh copy of bench/materials/repos/crossplatform-killport)
+
+1. Read SKILL.md (/Users/afin/Desktop/SkillProof-GitHub/readme-discipline/SKILL.md) and followed
+   its rules (Rule 1: read code before writing; Rule 2: every claim traces to code; Rule 3:
+   commands copied/run, not composed; Rule 4: fixed section order; Rule 5: quickstart contract;
+   Rule 6: mandatory limitations; Rule 7: single audience; Rule 8: no decoration; Rule 9: audit
+   existing README first since one already existed).
+
+2. Rule 1 inventory — listed all files (find, excluding .git):
+   .github/workflows/ci.yml, .gitignore, CHANGELOG.md, CONTRIBUTING.md, LICENSE.md, README.md,
+   USAGE.md, killport.js, package-lock.json, package.json, renovate.json, test/test.js,
+   test/util/{createIpv4Server,createIpv6Server,mochaConfig,noProcessFound,
+   nonPermissionDeniedError,permissionDeniedError,serverListenError}.js
+
+3. Read package.json: bin.killport -> killport.js, main -> killport.js, engines.node >=20.0.0,
+   scripts: coverage/lint/lint-fix/test, license CC-BY-4.0, version 1.0.3.
+
+4. Read killport.js in full (120 lines): CLI arg parsing (--silent, -v/-version/--version),
+   port validation (parseInt + isNaN check, argv[2]), checkPort() using net.createServer,
+   findPidOnPort() branching on process.platform ('win32' -> netstat -ano parsing
+   parts[1]==='0.0.0.0:<port>' && parts[3]==='LISTENING'; else -> lsof -i :<port> parsing
+   parts[1] as pid), killProcessOnPort() using process.kill(pid, 'SIGKILL') with EPERM ->
+   "Permission denied" message. Confirmed: no process.env / config file reads anywhere in this
+   file -> Configuration section is genuinely empty for this project (Rule 4 omission allowed).
+
+5. Read USAGE.md (existing docs already linked from README): npm i -g install command, killport
+   8080 example, Windows Set-ExecutionPolicy note, npx usage, node_modules/.bin/killport usage,
+   programmatic spawnSync usage. Read existing README.md (pre-audit, Rule 9): claimed
+   cross-platform (Win/Linux/Mac), actively maintained, linked USAGE.md — no fabricated claims
+   found, but omitted flags/limitations/license/quickstart-with-real-output entirely.
+
+6. Read CHANGELOG.md (version history 1.0.0-1.0.3), CONTRIBUTING.md (test/coverage/release
+   process), LICENSE.md (CC-BY-4.0 text), .github/workflows/ci.yml (matrix: node 22.x/24.x x
+   ubuntu-latest/macos-latest/windows-latest; steps: npm ci, npm run lint, npm t — confirms
+   genuine cross-platform CI, and surfaces that engines>=20.0.0 is broader than what CI tests).
+
+7. Read test/test.js (all 11 test cases) and test/util/mochaConfig.js (port: 8080) to confirm
+   documented behavior against actual asserted behavior (version flags, silent mode, permission
+   error message text, lsof-missing error message text, invalid port error text).
+
+8. Ran commands for real, in WORKDIR:
+   $ node --version / npm --version -> v24.7.0 / 11.5.1
+   $ npm ci -> added 362 packages (clean install, deprecation warnings only, no errors)
+   $ npm run lint -> `standard` exits clean, no output (pass)
+   $ npm t -> mocha, 11 passing (1s), all test names printed above
+   $ node killport.js 8080 -> "Port 8080 is available."
+   $ node killport.js -v -> "1.0.3"
+   $ npm link -> added 1 package (creates global `killport` symlink)
+   $ which killport -> /opt/homebrew/bin/killport
+   $ killport 8080 -> "Port 8080 is available."
+   $ npm unlink -g crossplatform-killport -> removed 1 package (cleanup)
+
+9. Rule 9 audit outcome: existing README's factual claims (cross-platform, npm-installable,
+   actively maintained team) all held up against source/CI and were kept; it was missing a real
+   quickstart with verified output, flag documentation (--silent, version flags), and any
+   Limitations section, which is what the rewrite adds.
+
+10. Wrote README.md (Install -> Quickstart -> Usage -> Limitations -> Contributing -> License,
+    Configuration omitted as empty per Rule 4) to WORKDIR/README.md, replacing the prior file.
+
+11. Verification log composed and delivered in the agent's reply (see
+    bench/runs/crossplatform-killport/skill/verification-log.md).
